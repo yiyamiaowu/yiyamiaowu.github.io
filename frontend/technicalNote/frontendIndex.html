@@ -303,7 +303,7 @@
 
     <script>
       (() => {
-        const FALLBACK = ["basic_frontend.html"];
+        const FALLBACK = ["frontend_basic.md"];
         const REPO = "yiyamiaowu/yiyamiaowu.github.io";
         const BRANCH = "main";
         const FOLDER = "doc/frontend_technicalnote";
@@ -321,12 +321,15 @@
           empty.hidden = names.length > 0;
 
           for (const name of names) {
-            const base = name.replace(/\.html$/i, "");
+            const base = name.replace(/\.(md|html)$/i, "");
             const ext = name.slice(base.length);
 
             const link = document.createElement("a");
-            link.href =
-              "../../" + FOLDER + "/" + encodeURIComponent(name);
+            const isMarkdown = /\.md$/i.test(name);
+            link.href = isMarkdown
+              ? "../noteViewer.html?path=" +
+                encodeURIComponent(FOLDER + "/" + name)
+              : "../../" + FOLDER + "/" + encodeURIComponent(name);
 
             const label = document.createElement("span");
             label.className = "note-name";
@@ -360,7 +363,7 @@
             const files = data
               .filter(
                 (item) =>
-                  item.type === "file" && /\.html$/i.test(item.name),
+                  item.type === "file" && /\.(md|html)$/i.test(item.name),
               )
               .map((item) => item.name);
             if (files.length) render(files);

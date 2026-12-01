@@ -475,15 +475,26 @@
         const FOLDERS = [
           "doc/frontend_technicalnote",
           "doc/backend_technicalnote",
-          "doc/ml_technicalnote",
+          "doc/machinelearning_technicalnote",
+          "doc/python_technicalnote",
           "doc/engineering_project",
           "doc/study_project",
         ];
-        const CACHE_KEY = "latest-article-cache";
+        const CACHE_KEY = "latest-article-cache-v2";
         const CACHE_TTL = 5 * 60 * 1000;
 
-        const pageUrl = (filePath) =>
-          PAGES_BASE + filePath.split("/").map(encodeURIComponent).join("/");
+        const pageUrl = (filePath) => {
+          if (/\.md$/i.test(filePath)) {
+            return (
+              PAGES_BASE +
+              "frontend/noteViewer.html?path=" +
+              encodeURIComponent(filePath)
+            );
+          }
+          return (
+            PAGES_BASE + filePath.split("/").map(encodeURIComponent).join("/")
+          );
+        };
 
         const getJSON = async (url) => {
           const response = await fetch(url, {
@@ -507,8 +518,10 @@
           const files = (detail.files || []).filter(
             (file) =>
               file.filename.startsWith(prefix) &&
-              /\.html$/i.test(file.filename) &&
-              !/(^|\/)(index|maintenanceLog)\.html$/i.test(file.filename) &&
+              /\.(md|html)$/i.test(file.filename) &&
+              !/(^|\/)(index|maintenanceLog)\.(md|html)$/i.test(
+                file.filename,
+              ) &&
               file.status !== "removed",
           );
           if (!files.length) return null;
